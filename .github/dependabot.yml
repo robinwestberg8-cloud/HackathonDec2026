@@ -1,0 +1,44 @@
+# Dependabot version updates.
+#
+# Once a week, Dependabot checks whether newer versions of our dependencies
+# exist and opens pull requests to update them. Each update PR goes through
+# the same CI checks and branch ruleset as any other change.
+#
+# Security updates (for known vulnerabilities) are separate: they are turned
+# on in the repository settings and are opened as soon as an alert appears,
+# without waiting for this schedule.
+
+version: 2
+updates:
+  # Tools installed with npm (package.json / package-lock.json).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Stockholm
+    # Wait 7 days after a version is published before proposing it.
+    # Malicious package versions are usually found and removed within days,
+    # so a short wait lowers supply-chain risk.
+    cooldown:
+      default-days: 7
+    # One PR for all development tools, instead of one PR per package.
+    groups:
+      dev-tools:
+        dependency-type: development
+    open-pull-requests-limit: 5
+
+  # Actions used in .github/workflows (pinned to commit SHAs).
+  # Dependabot updates both the SHA and the version comment next to it.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Stockholm
+    groups:
+      github-actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
