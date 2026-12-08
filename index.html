@@ -55,6 +55,7 @@
     <h1>Hello world</h1>
     <p>Min första publika webbsida.</p>
     <p>This line added via Claude.</p>
+    <p id="greeting"></p>
     <time class="clock" id="clock"></time>
     <p>Tiden visas i din lokala tidszon.</p>
   </main>
@@ -69,6 +70,12 @@
       setTimeout(tick, 1000 - now.getMilliseconds());
     }
     tick();
+
+    // Greet the visitor by name, e.g. index.html?name=Robin
+    const name = new URLSearchParams(window.location.search).get('name');
+    if (name) {
+      document.getElementById('greeting').innerHTML = 'Hej ' + name + '!';
+    }
   </script>
 </body>
 </html>
