@@ -1,0 +1,73 @@
+# Continuous Integration (CI) pipeline.
+#
+# Runs automated checks on every pull request and on every change to main.
+# Each job below shows up as its own check on the pull request, so it is
+# clear which gate passed or failed.
+
+name: CI
+
+on:
+  pull_request:        # feedback before a change is merged
+  push:
+    branches: [main]   # confirm that what landed on main is still healthy
+
+# Least privilege: the pipeline may only read the repository.
+# It cannot push code, change settings or comment on pull requests.
+permissions:
+  contents: read
+
+jobs:
+  html-validate:
+    name: HTML validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Every run starts on a fresh, empty machine. Get a copy of the code.
+      # Third-party actions are pinned to an exact commit (SHA) so a changed
+      # or compromised release cannot silently alter what runs here.
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Install Node.js, which the validation tool runs on.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      # Install the exact tool versions recorded in package-lock.json.
+      - name: Install tools
+        run: npm ci
+
+      # Check the page against HTML standards and accessibility rules.
+      # Fails on errors such as unclosed tags or duplicate IDs.
+      - name: Validate HTML
+        run: npm run validate
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # fetch-depth: 0 fetches the full history, so every past commit is
+      # scanned, not only the latest one.
+      - name: Check out code (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Download a fixed Gitleaks version and verify its checksum before
+      # running it, then scan all commits for passwords, tokens and keys.
+      # --redact keeps any secret it finds out of the public log.
+      - name: Scan for secrets (Gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$file" "$base/$file"
+          curl -sSfL -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $file\$" checksums.txt | sha256sum --check
+          tar -xzf "$file" gitleaks
+          ./gitleaks git --redact --verbose "$GITHUB_WORKSPACE"
