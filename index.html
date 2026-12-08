@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello world</title>
+  <style>
+    :root {
+      --bg: #eef3f7;
+      --text: #12324a;
+      --muted: #5b7487;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f2233;
+        --text: #e6eef4;
+        --muted: #93a9ba;
+        color-scheme: dark;
+      }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      text-align: center;
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+    h1 {
+      font-size: clamp(3rem, 12vw, 7rem);
+      font-weight: normal;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hello world</h1>
+    <p>Min första publika webbsida.</p>
+  </main>
+</body>
+</html>
