@@ -74,7 +74,7 @@
     // Greet the visitor by name, e.g. index.html?name=Robin
     const name = new URLSearchParams(window.location.search).get('name');
     if (name) {
-      document.getElementById('greeting').innerHTML = 'Hej ' + name + '!';
+      document.getElementById('greeting').textContent = 'Hej ' + name + '!';
     }
   </script>
 </body>
