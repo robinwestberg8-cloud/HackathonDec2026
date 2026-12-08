@@ -1,0 +1,55 @@
+# Static Application Security Testing (SAST) with CodeQL.
+#
+# CodeQL reads the source code without running it and looks for patterns
+# that lead to vulnerabilities, such as untrusted input that reaches
+# innerHTML (cross-site scripting). Findings appear in the repository's
+# Security tab under "Code scanning", and new findings are flagged on PRs.
+
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Weekly scan of main. CodeQL's rules improve over time, so a new rule can
+  # find a problem in code that has not changed.
+  schedule:
+    - cron: '17 5 * * 1'   # Mondays 05:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write   # needed to upload findings to the Security tab
+    strategy:
+      fail-fast: false         # one language failing does not stop the other
+      matrix:
+        language:
+          - javascript-typescript   # the clock script in index.html
+          - actions                 # our own workflow files in .github/workflows
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Prepare CodeQL for this language. build-mode "none" means the code
+      # is analysed as written; there is nothing to compile.
+      # "security-extended" adds more rules than the default set, including
+      # lower-severity ones, which gives more to learn from.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+
+      # Run the analysis and upload the results to GitHub.
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
