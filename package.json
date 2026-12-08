@@ -1,0 +1,11 @@
+{
+  "name": "hackathondec2026",
+  "private": true,
+  "description": "Static site used as a CI/CD and security learning lab.",
+  "scripts": {
+    "validate": "html-validate index.html"
+  },
+  "devDependencies": {
+    "html-validate": "11.27.0"
+  }
+}
