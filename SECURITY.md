@@ -6,11 +6,13 @@ reported, triaged, fixed and, when needed, consciously accepted.
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue for a security problem.
+Please **do not** describe a security problem in a public issue: that tells
+attackers about it before it is fixed.
 
-Report it privately through GitHub instead:
-**Security** tab → **Report a vulnerability**
-(<https://github.com/robinwestberg8-cloud/HackathonDec2026/security/advisories/new>).
+This lab repository does not offer GitHub's private vulnerability reporting
+(see accepted risk AR-3). Instead, open an issue titled
+**"Security contact request"** that contains **no details** of the problem.
+We will reply with a private way to send the details.
 
 You can expect an acknowledgement within 5 working days. We will keep you
 informed while we fix the problem, and credit you if you wish.
@@ -23,7 +25,7 @@ informed while we fix the problem, and credit you if you wish.
 | Dependabot alerts (SCA) | Known vulnerabilities (CVEs) in dependencies | When a new advisory is published |
 | GitHub secret scanning and push protection | Leaked credentials | Every push; push protection blocks before the push lands |
 | Gitleaks (CI) | Leaked credentials in the full git history | Every PR and push to `main` |
-| Private vulnerability reports | Anything found by people outside the project | When reported |
+| Reports from outside the project | Anything found by other people | When reported (see [Reporting a vulnerability](#reporting-a-vulnerability)) |
 
 ## Severity and time to fix
 
@@ -72,6 +74,7 @@ must be fixed or accepted again with a fresh reason.
 |---|---|---|---|---|---|---|
 | AR-1 | The Gitleaks version in `.github/workflows/ci.yml` is downloaded by a script, so Dependabot does not update it. An old version may miss newer secret formats. | Low | Moving to a tracked dependency costs more than the risk on this site. | GitHub secret scanning and push protection cover the same risk independently. | Repository owner | 2027-06-08 |
 | AR-2 | Netlify Deploy Previews are public, so code under review, including any vulnerable code, is reachable on the internet while a PR is open. | Low | The site has no logins, cookies or personal data, so there is nothing to steal. Previews are needed for review. | CodeQL scans every PR; high findings block the merge; PRs with known flaws are fixed or closed quickly. | Repository owner | 2027-06-08 |
+| AR-3 | GitHub's private vulnerability reporting is not enabled, so an outside reporter must first ask for a private contact through a public issue. This is slower, and a reporter might post details publicly by mistake. | Low | This is a learning lab with no users, logins or data; few external reports are expected. | The reporting section asks for no details in the issue; CodeQL, Dependabot and secret scanning find most problems without outside help. | Repository owner | 2027-06-08 |
 
 ## Metrics we watch
 
