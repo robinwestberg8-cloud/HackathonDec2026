@@ -42,6 +42,12 @@
       font-size: 1.1rem;
       margin-top: 1rem;
     }
+    .clock {
+      display: block;
+      font-size: clamp(2rem, 8vw, 4rem);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2rem;
+    }
   </style>
 </head>
 <body>
@@ -49,6 +55,19 @@
     <h1>Hello world</h1>
     <p>Min första publika webbsida.</p>
     <p>This line added via Claude.</p>
+    <time class="clock" id="clock"></time>
   </main>
+  <script>
+    const clock = document.getElementById('clock');
+    const pad = (n) => String(n).padStart(2, '0');
+    function tick() {
+      const now = new Date();
+      const text = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+      clock.textContent = text;
+      clock.dateTime = text;
+      setTimeout(tick, 1000 - now.getMilliseconds());
+    }
+    tick();
+  </script>
 </body>
 </html>
